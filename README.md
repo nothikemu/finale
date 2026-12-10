@@ -172,13 +172,13 @@ Production responses carry a locked-down Content-Security-Policy, HSTS, and the 
 
 ## Projects at /&lt;slug&gt;
 
-Other apps can live on this site at their own path, e.g. `hkmu.me/articulate`. Each one is an entry in `src/config/projects.json`; listed ones also appear at the top of the projects panel with a link and a "live" tag. Nothing else needs touching: `next.config.ts` turns the list into routes and headers, and a bad entry stops the build with the field that is wrong.
+Other apps can live on this site at their own path, e.g. `hkmu.me/articulate`. Each one is an entry in `src/config/hosted-projects.json`; listed ones also appear at the top of the projects panel with a link and a "live" tag. Nothing else needs touching: `next.config.ts` turns the list into routes and headers, and a bad entry stops the build with the field that is wrong.
 
 **A built app (static).** For anything that builds to plain files (Vite, a single `index.html`, articulate):
 
 ```bash
 npm run project -- add articulate ../articulate/dist --title "articulate." --description "…" --image path/to/preview.png
-git add public/articulate src/config/projects.json && git commit -m "Add articulate" && git push
+git add public/articulate src/config/hosted-projects.json && git commit -m "Add articulate" && git push
 ```
 
 This copies the build to `public/<slug>/`, adds the link-preview tags it lacks (canonical address, Open Graph, Twitter card, and the `--image` as `og.png`, 1200 × 630 is best) and records it. Run the same command with a new build to update; earlier settings are kept. `--spa` sends every path under `/<slug>` to its `index.html` (for apps with their own client-side routes); `--unlisted` keeps it out of the panel but still reachable. The app's own asset paths must be relative or start with `/<slug>/` (Vite: `base: "./"` or `base: "/<slug>/"`).
@@ -221,7 +221,7 @@ src/
                        ContentGuard (copy protection)
   config/site.ts       owner-editable copy, links, cache lifetimes
   config/identity.ts   public identifiers (Discord ID, ListenBrainz name) that travel with the project
-  config/projects.*    apps served at /<slug> (the list, and its validation, routes and headers)
+  config/hosted-projects.json  apps served at /<slug>; config/projects.ts validates it and makes their routes and headers
   data/                adapters, kept separate from visuals
     github/            contributions (GraphQL, with the public graph as fallback) and projects (REST)
     discord/           Lanyard parsing, asset resolution, badges, the shared socket store, the server snapshot

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { URLS } from "./constants";
 import { mockLanyard, panel } from "./helpers";
 
-/** Projects served from this site at /<slug> (src/config/projects.json), starting with articulate. */
+/** Projects served from this site at /<slug> (src/config/hosted-projects.json), starting with articulate. */
 
 test.describe("projects at /<slug>", () => {
   test("/articulate serves the app itself, with its own security policy", async ({ request }) => {

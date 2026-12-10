@@ -120,7 +120,7 @@ describe("npm run project", () => {
     scratch = mkdtempSync(join(tmpdir(), "projects-"));
     mkdirSync(join(scratch, "src/config"), { recursive: true });
     mkdirSync(join(scratch, "public"));
-    writeFileSync(join(scratch, "src/config/projects.json"), JSON.stringify(manifest([])));
+    writeFileSync(join(scratch, "src/config/hosted-projects.json"), JSON.stringify(manifest([])));
     const build = join(scratch, "build");
     mkdirSync(build);
     writeFileSync(join(build, "index.html"), "<!doctype html><html><head><title>demo</title></head><body></body></html>");
@@ -136,7 +136,7 @@ describe("npm run project", () => {
     return build;
   }
   const run = (...args: string[]) => execFileSync(process.execPath, [script, ...args], { env: { ...process.env, PROJECTS_ROOT: scratch }, encoding: "utf8", stdio: "pipe" });
-  const written = () => parseProjects(JSON.parse(readFileSync(join(scratch, "src/config/projects.json"), "utf8")));
+  const written = () => parseProjects(JSON.parse(readFileSync(join(scratch, "src/config/hosted-projects.json"), "utf8")));
 
   afterEach(() => rmSync(scratch, { recursive: true, force: true }));
 

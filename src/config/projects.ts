@@ -1,5 +1,5 @@
 /**
- * Projects served from this site at /<slug>, e.g. hkmu.me/articulate. Edit projects.json (or use
+ * Projects served from this site at /<slug>, e.g. hkmu.me/articulate. Edit hosted-projects.json (or use
  * `npm run project`, which also copies the files); this module validates it and turns it into the
  * routes and headers that next.config.ts installs and the links the projects panel shows.
  *
@@ -20,7 +20,9 @@
  * Relative imports only: next.config.ts loads this file before path aliases exist.
  */
 import { z } from "zod";
-import manifest from "./projects.json";
+// Not projects.json: next.config.ts loads this file through Node's require, which tries .json before .ts,
+// so a projects.json beside it would be loaded in its place.
+import manifest from "./hosted-projects.json";
 
 /** Paths the dashboard itself answers; a project may not take them. */
 export const RESERVED_SLUGS: readonly string[] = [
@@ -92,7 +94,7 @@ export type ProjectsManifest = z.infer<typeof manifestSchema>;
 /** Validates a manifest; a bad one stops the build with the field that is wrong. */
 export function parseProjects(raw: unknown): ProjectsManifest {
   const result = manifestSchema.safeParse(raw);
-  if (!result.success) throw new Error(`src/config/projects.json is invalid:\n${z.prettifyError(result.error)}`);
+  if (!result.success) throw new Error(`src/config/hosted-projects.json is invalid:\n${z.prettifyError(result.error)}`);
   return result.data;
 }
 

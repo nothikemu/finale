@@ -18,7 +18,7 @@ export function GitHubProjectsPanel() {
   );
 }
 
-/** Projects this site serves at /<slug> (src/config/projects.json), above the GitHub list. Static, so they show even when GitHub is down. */
+/** Projects this site serves at /<slug> (src/config/hosted-projects.json), above the GitHub list. Static, so they show even when GitHub is down. */
 function LiveProjects() {
   const projects = listedProjects();
   if (projects.length === 0) return null;

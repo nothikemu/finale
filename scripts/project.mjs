@@ -5,7 +5,7 @@
  *   npm run project -- add <slug> <build> [--title "..."] [--description "..."] [--image og.png] [--spa] [--unlisted]
  *       <build> is a built index.html, or a folder that holds one (e.g. ../articulate/dist).
  *       Copies it to public/<slug>/, adds link-preview tags it lacks (title, description, canonical
- *       address, and the --image, copied in as og.png), and records the project in projects.json.
+ *       address, and the --image, copied in as og.png), and records the project in src/config/hosted-projects.json.
  *       Run it again with a new build to update; the folder is replaced, the entry kept.
  *
  *   npm run project -- proxy <slug> <https://origin> [--title "..."] [--description "..."]
@@ -14,7 +14,7 @@
  *   npm run project -- remove <slug>
  *   npm run project -- list
  *
- * Commit public/<slug>/ and src/config/projects.json, then deploy as usual.
+ * Commit public/<slug>/ and src/config/hosted-projects.json, then deploy as usual.
  */
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 
 // PROJECTS_ROOT lets the unit tests run this against a scratch copy instead of the repo.
 const root = process.env.PROJECTS_ROOT ? resolve(process.env.PROJECTS_ROOT) : resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const manifestPath = join(root, "src/config/projects.json");
+const manifestPath = join(root, "src/config/hosted-projects.json");
 const publicDir = join(root, "public");
 
 // Kept in step with RESERVED_SLUGS in src/config/projects.ts (the build validates again).

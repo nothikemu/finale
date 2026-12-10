@@ -44,7 +44,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   // Keep `next dev` from writing an AGENTS.md into the working tree.
   agentRules: false,
-  // Projects served at /<slug> (src/config/projects.json): entry points rewritten to their files or origin.
+  // Projects served at /<slug> (src/config/hosted-projects.json): entry points rewritten to their files or origin.
   async rewrites() {
     return projectRewrites();
   },
