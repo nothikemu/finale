@@ -170,6 +170,31 @@ Upstream results are cached **in process** (15 min projects, 30 min calendar, 60
 
 Production responses carry a locked-down Content-Security-Policy, HSTS, and the other security headers (see `next.config.ts`). If you embed new third-party hosts, extend the policy there.
 
+## Projects at /&lt;slug&gt;
+
+Other apps can live on this site at their own path, e.g. `hkmu.me/articulate`. Each one is an entry in `src/config/projects.json`; listed ones also appear at the top of the projects panel with a link and a "live" tag. Nothing else needs touching: `next.config.ts` turns the list into routes and headers, and a bad entry stops the build with the field that is wrong.
+
+**A built app (static).** For anything that builds to plain files (Vite, a single `index.html`, articulate):
+
+```bash
+npm run project -- add articulate ../articulate/dist --title "articulate." --description "…" --image path/to/preview.png
+git add public/articulate src/config/projects.json && git commit -m "Add articulate" && git push
+```
+
+This copies the build to `public/<slug>/`, adds the link-preview tags it lacks (canonical address, Open Graph, Twitter card, and the `--image` as `og.png`, 1200 × 630 is best) and records it. Run the same command with a new build to update; earlier settings are kept. `--spa` sends every path under `/<slug>` to its `index.html` (for apps with their own client-side routes); `--unlisted` keeps it out of the panel but still reachable. The app's own asset paths must be relative or start with `/<slug>/` (Vite: `base: "./"` or `base: "/<slug>/"`).
+
+**A separately deployed app (proxy).** For an app with its own server, such as another Next.js project on Vercel, build it to live under the path (`basePath: "/<slug>"` in Next.js, `base: "/<slug>/"` in Vite), deploy it, then:
+
+```bash
+npm run project -- proxy my-app https://my-app.vercel.app
+```
+
+Requests for `/my-app` and everything below it are forwarded there; the visitor stays on this domain.
+
+`npm run project -- list` shows what is hosted and `npm run project -- remove <slug>` takes one down. Slugs are lowercase letters, digits and hyphens, and may not be a path the dashboard uses (`api`, `status`, `fonts` and the icon and preview files).
+
+Each project gets its own Content-Security-Policy instead of the dashboard's: its own scripts and styles inline, `data:` and `blob:` fonts, images, media and workers, and no other sites. If an app calls an API or embeds something, add the sources to its entry, e.g. `"csp": { "connect-src": ["https://api.example.com"] }`.
+
 ## Design system
 
 Everything visual comes from `src/styles/tokens.css`.
@@ -196,6 +221,7 @@ src/
                        ContentGuard (copy protection)
   config/site.ts       owner-editable copy, links, cache lifetimes
   config/identity.ts   public identifiers (Discord ID, ListenBrainz name) that travel with the project
+  config/projects.*    apps served at /<slug> (the list, and its validation, routes and headers)
   data/                adapters, kept separate from visuals
     github/            contributions (GraphQL, with the public graph as fallback) and projects (REST)
     discord/           Lanyard parsing, asset resolution, badges, the shared socket store, the server snapshot
@@ -203,12 +229,15 @@ src/
     types.ts           normalised models + the Loaded<T> state union
   lib/                 sanitising, formatting, calendar geometry, owner diagnostics, server env/cache/HTTP, /status report
   styles/              tokens, base, layout, panel shell, per-panel styles, word effects
-tests/unit             Vitest: adapters, validation, cache, config sources, Lanyard store, status report
+tests/unit             Vitest: adapters, validation, cache, config sources, Lanyard store, status report, hosted projects
 tests/e2e              Playwright against production builds on eleven ports: layout, content, interaction,
-                       states, accessibility, resilience, doctor, status, site (previews, 404, headers), protect (copy protection)
+                       states, accessibility, resilience, doctor, status, site (previews, 404, headers), protect (copy protection),
+                       projects (apps at /<slug>)
 scripts/build-fonts.py          reproducible font build
 scripts/build-social-images.mjs preview card, Apple icon and favicon, rendered from the site's own fonts
 scripts/doctor.mjs              `npm run doctor`: live connectivity and configuration report
+scripts/project.mjs             `npm run project`: add, update, proxy or remove an app at /<slug>
+public/<slug>/                  the static apps themselves (public/articulate)
 Dockerfile                      small production image (Next standalone output)
 ```
 

@@ -130,13 +130,15 @@
  */
 .track__title a,
 .activity__title a,
-.project__name {
+.project__name,
+.live-project__name {
   position: relative;
 }
 
 .track__title a::after,
 .activity__title a::after,
-.project__name::after {
+.project__name::after,
+.live-project__name::after {
   content: "";
   position: absolute;
   inset: -5px -3px;
@@ -253,6 +255,52 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+
+/* Live projects (served at /<slug>) sit above the GitHub list, set like its rows, divided from it by a rule. */
+.live-projects {
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.live-project {
+  padding: 0 0 14px;
+}
+
+.live-project + .live-project {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-faint);
+}
+
+.live-project__name {
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.live-project__name:hover,
+.live-project__name:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.live-project__flags {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: 8px;
+  vertical-align: 1px;
+}
+
+.live-project__description {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.live-project__meta {
+  margin-top: 8px;
+  font-size: var(--fs-meta);
+  color: var(--text-muted);
 }
 
 /* ---- about -------------------------------------------------------------- */

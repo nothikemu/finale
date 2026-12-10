@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { listedProjects } from "@/config/projects";
 import { site } from "@/config/site";
 import { loadProjects } from "@/data/github/projects";
 import { formatCount, formatShortDate, pluralize } from "@/lib/format";
@@ -9,10 +10,35 @@ import { ExternalIcon, ForkIcon, StarIcon } from "./icons";
 export function GitHubProjectsPanel() {
   return (
     <Panel id="projects" index={5} title="projects" scroll="github projects, scrollable">
+      <LiveProjects />
       <Suspense fallback={<SkeletonRows count={4} />}>
         <ProjectsContent />
       </Suspense>
     </Panel>
+  );
+}
+
+/** Projects this site serves at /<slug> (src/config/projects.json), above the GitHub list. Static, so they show even when GitHub is down. */
+function LiveProjects() {
+  const projects = listedProjects();
+  if (projects.length === 0) return null;
+  return (
+    <ul className="live-projects" role="list" aria-label="live on this site">
+      {projects.map((project) => (
+        <li className="live-project" key={project.slug}>
+          <a className="live-project__name" href={`/${project.slug}`}>
+            {project.title}
+          </a>
+          <span className="live-project__flags">
+            <span className="tag">live</span>
+          </span>
+          {project.description ? <p className="live-project__description">{project.description}</p> : null}
+          <p className="live-project__meta">
+            <span>/{project.slug}</span>
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
