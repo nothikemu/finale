@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { projectHeaders, projectRewrites } from "./src/config/projects";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -43,9 +44,16 @@ const config: NextConfig = {
   reactStrictMode: true,
   // Keep `next dev` from writing an AGENTS.md into the working tree.
   agentRules: false,
+  // Projects served at /<slug> (src/config/hosted-projects.json): entry points rewritten to their files or origin.
+  async rewrites() {
+    return projectRewrites();
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Each project's own Content-Security-Policy replaces the dashboard's on its paths (the later rule
+      // wins for the same header). Production only, like the dashboard's policy.
+      ...(isProduction ? projectHeaders() : []),
       // JSON routes and the owner's report are for the site and its owner, not for search engines.
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/status", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },

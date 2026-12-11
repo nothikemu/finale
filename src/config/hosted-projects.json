@@ -1,0 +1,11 @@
+{
+  "origin": "https://www.hkmu.me",
+  "projects": [
+    {
+      "slug": "articulate",
+      "type": "static",
+      "title": "articulate.",
+      "description": "study 001: robotic kinematics. drag a point in space and a 3 to 25 joint arm follows it through live inverse kinematics."
+    }
+  ]
+}
